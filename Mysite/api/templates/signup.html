@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGS Sign Up</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --green: #22c55e;
+    --green-dark: #16a34a;
+    --green-glow: rgba(34,197,94,0.35);
+    --dark: #0a0f1e;
+    --card-bg: rgba(255,255,255,0.07);
+    --input-bg: rgba(255,255,255,0.10);
+    --input-border: rgba(255,255,255,0.15);
+    --input-hover: rgba(34,197,94,0.25);
+    --text-muted: rgba(255,255,255,0.55);
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    height: 100vh;
+    background: var(--dark);
+    overflow: hidden;
+  }
+
+  .wrapper { display: flex; height: 100vh; }
+
+  /* ── LEFT PANEL ── */
+  .left-panel {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px;
+    overflow: hidden;
+  }
+
+  .left-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0.72)),
+      url("https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200") center/cover no-repeat;
+    z-index: 0;
+  }
+
+  .left-panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 40%, rgba(34,197,94,0.13) 0%, transparent 70%);
+    z-index: 1;
+    animation: shimmer 6s ease-in-out infinite alternate;
+  }
+
+  @keyframes shimmer { from { opacity: 0.4; } to { opacity: 1; } }
+
+  .left-content { position: relative; z-index: 2; color: white; }
+
+  .brand-icon {
+    width: 54px; height: 54px;
+    background: var(--green);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 0 20px var(--green-glow);
+  }
+
+  .left-content h1 { font-size: 2.4rem; font-weight: 700; line-height: 1.2; }
+  .left-content h1 span { color: var(--green); }
+
+  .left-content p {
+    margin-top: 14px;
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.65);
+    max-width: 380px;
+    line-height: 1.7;
+  }
+
+  .features { margin-top: 36px; display: flex; flex-direction: column; gap: 14px; }
+
+  .feature-item {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 0.92rem; color: rgba(255,255,255,0.85);
+  }
+
+  .feature-icon {
+    width: 36px; height: 36px;
+    background: rgba(34,197,94,0.15);
+    border: 1px solid rgba(34,197,94,0.3);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green); font-size: 14px; flex-shrink: 0;
+  }
+
+  .deco-chart { position: absolute; bottom: 40px; right: 40px; z-index: 2; opacity: 0.7; }
+  .deco-chart svg { width: 90px; height: 60px; }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    width: 500px;
+    background: var(--dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border-left: 1px solid rgba(255,255,255,0.05);
+    overflow-y: auto;
+  }
+
+  .right-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+    z-index: 0;
+  }
+
+  /* ── SIGNUP CARD ── */
+  .signup-card {
+    position: relative; z-index: 1;
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 32px 30px;
+    width: 380px;
+    color: white;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    transition: box-shadow 0.35s ease, border-color 0.35s ease;
+    margin: 30px 0;
+  }
+
+  .signup-card:hover {
+    box-shadow: 0 12px 60px rgba(34,197,94,0.15), 0 8px 40px rgba(0,0,0,0.5);
+    border-color: rgba(34,197,94,0.3);
+  }
+
+  .card-header-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+
+  .card-brand-icon {
+    width: 40px; height: 40px;
+    background: var(--green);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 14px var(--green-glow);
+  }
+
+  .card-brand-text h3 { font-size: 1.1rem; font-weight: 700; line-height: 1.1; }
+  .card-brand-text span { font-size: 0.72rem; color: var(--text-muted); font-weight: 400; }
+
+  .section-label {
+    font-size: 0.7rem; font-weight: 600;
+    color: var(--green); text-transform: uppercase;
+    letter-spacing: 1px; margin: 16px 0 8px;
+  }
+
+  /* ── INPUT GROUP ── */
+  .input-group-custom { position: relative; margin-bottom: 12px; }
+
+  .input-group-custom .icon-left {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); font-size: 13px; z-index: 2;
+    transition: color 0.25s; pointer-events: none;
+  }
+
+  .input-group-custom .icon-right {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); font-size: 13px; z-index: 2;
+    cursor: pointer; transition: color 0.25s;
+  }
+
+  .input-group-custom input,
+  .input-group-custom select {
+    width: 100%;
+    padding: 11px 42px 11px 40px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 50px;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.86rem;
+    outline: none;
+    transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    -webkit-appearance: none; appearance: none;
+  }
+
+  .input-group-custom input::placeholder { color: var(--text-muted); }
+  .input-group-custom select { color: var(--text-muted); cursor: pointer; }
+  .input-group-custom select option { background: #0f172a; color: white; }
+
+  .input-group-custom input:hover,
+  .input-group-custom select:hover {
+    border-color: rgba(34,197,94,0.45); background: var(--input-hover);
+  }
+
+  .input-group-custom input:focus,
+  .input-group-custom select:focus {
+    border-color: var(--green);
+    background: rgba(34,197,94,0.12);
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+  }
+
+  .input-group-custom:focus-within .icon-left { color: var(--green); }
+  .input-group-custom .icon-right:hover { color: var(--green); }
+
+  /* password strength */
+  .strength-bar { display: flex; gap: 5px; margin-top: 6px; padding: 0 4px; }
+  .strength-segment {
+    flex: 1; height: 3px; border-radius: 2px;
+    background: rgba(255,255,255,0.1); transition: background 0.3s;
+  }
+
+  /* match indicator */
+  .match-indicator { font-size: 0.72rem; margin-top: 4px; padding: 0 6px; display: none; }
+
+  /* ── BUTTON ── */
+  .btn-signup {
+    width: 100%; padding: 12px; border: none; border-radius: 50px;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+    color: white; font-family: 'Poppins', sans-serif;
+    font-size: 0.93rem; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    box-shadow: 0 4px 20px rgba(34,197,94,0.35);
+    letter-spacing: 0.3px; margin-top: 18px;
+  }
+
+  .btn-signup:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(34,197,94,0.5);
+    filter: brightness(1.08);
+  }
+
+  .btn-signup:active { transform: translateY(0); box-shadow: 0 4px 14px rgba(34,197,94,0.3); }
+  .btn-signup:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* ── BOTTOM ROWS ── */
+  .login-row { text-align: center; margin-top: 16px; font-size: 0.8rem; color: var(--text-muted); }
+  .login-row a { color: var(--green); text-decoration: none; font-weight: 500; transition: opacity 0.2s; }
+  .login-row a:hover { opacity: 0.75; }
+
+  /* ── ALERTS ── */
+  .success-msg {
+    background: rgba(34,197,94,0.2); border: 1px solid rgba(34,197,94,0.4);
+    color: #4ade80; padding: 9px 14px; border-radius: 8px;
+    text-align: center; font-size: 0.83rem; margin-bottom: 14px; display: none;
+  }
+
+  .error-msg {
+    background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.35);
+    color: #f87171; padding: 9px 14px; border-radius: 8px;
+    text-align: center; font-size: 0.83rem; margin-top: 12px; display: none;
+  }
+
+  /* ── LOADER ── */
+  #loader {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    justify-content: center; align-items: center; z-index: 999;
+  }
+
+  .spinner-ring {
+    width: 46px; height: 46px;
+    border: 3px solid rgba(255,255,255,0.1);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 768px) {
+    .left-panel { display: none; }
+    .right-panel { width: 100%; }
+    .signup-card { width: 320px; padding: 26px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="spinner-ring"></div>
+</div>
+
+<div class="wrapper">
+
+  <!-- ══ LEFT PANEL ══ -->
+  <div class="left-panel">
+    <div class="left-content">
+      <div class="brand-icon">
+        <i class="fas fa-graduation-cap" style="color:white;"></i>
+      </div>
+      <h1>Join the <span>AGS</span><br>Community</h1>
+      <p>Create your account and get access to smart grading, real-time results, and full academic management.</p>
+      <div class="features">
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fas fa-rocket"></i></div>
+          <span>Fast &amp; Secure Registration</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fas fa-shield-halved"></i></div>
+          <span>Role-Based Access Control</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+          <span>Smart Analytics Dashboard</span>
+        </div>
+      </div>
+    </div>
+    <div class="deco-chart">
+      <svg viewBox="0 0 90 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polyline points="0,50 20,35 40,42 60,18 80,8" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="80" cy="8" r="4" fill="#22c55e"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT PANEL ══ -->
+  <div class="right-panel">
+    <div class="signup-card">
+
+      <!-- Brand -->
+      <div class="card-header-brand">
+        <div class="card-brand-icon">
+          <i class="fas fa-graduation-cap" style="color:white;"></i>
+        </div>
+        <div class="card-brand-text">
+          <h3>Create Account</h3>
+          <span>AGS Management Portal</span>
+        </div>
+      </div>
+
+      <!-- Alerts -->
+      <div id="successMsg" class="success-msg">
+        <i class="fas fa-check-circle me-1"></i> Account created! Redirecting to login…
+      </div>
+      <div id="errorMsg" class="error-msg"></div>
+
+      <!-- Account Info -->
+      <div class="section-label"><i class="fas fa-circle-info me-1"></i> Account Info</div>
+
+      <div class="input-group-custom">
+        <i class="fas fa-envelope icon-left"></i>
+        <input type="email" id="email" placeholder="Email Address">
+      </div>
+
+      <div class="input-group-custom">
+        <i class="fas fa-lock icon-left"></i>
+        <input type="password" id="password" placeholder="Password" oninput="checkStrength()">
+        <i class="fas fa-eye icon-right" id="togglePassword"></i>
+      </div>
+
+      <div class="strength-bar" id="strengthBar">
+        <div class="strength-segment" id="s1"></div>
+        <div class="strength-segment" id="s2"></div>
+        <div class="strength-segment" id="s3"></div>
+        <div class="strength-segment" id="s4"></div>
+      </div>
+
+      <div class="input-group-custom" style="margin-top:10px;">
+        <i class="fas fa-lock icon-left"></i>
+        <input type="password" id="confirmPassword" placeholder="Confirm Password" oninput="checkMatch()">
+        <i class="fas fa-eye icon-right" id="toggleConfirm"></i>
+      </div>
+
+      <div class="match-indicator" id="matchIndicator"></div>
+
+      <!-- Role -->
+      <div class="section-label" style="margin-top:14px;"><i class="fas fa-users me-1"></i> Role</div>
+
+      <div class="input-group-custom">
+        <i class="fas fa-user-tag icon-left"></i>
+        <select id="role">
+          <option value="">Select Role</option>
+          <option value="student">🎓 Student</option>
+          <option value="teacher">📚 Teacher</option>
+          <option value="admin">🛡️ Admin</option>
+        </select>
+        <i class="fas fa-chevron-down icon-right" style="pointer-events:none;font-size:11px;"></i>
+      </div>
+
+      <button class="btn-signup" id="signupBtn" onclick="signup()">
+        <i class="fas fa-user-plus"></i> Create Account
+      </button>
+
+      <div class="login-row">
+        Already have an account? <a href="/">Sign In</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* ── CSRF TOKEN HELPER ── */
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  /* ── SHOW ERROR HELPER ── */
+  function showError(msg) {
+    const el = document.getElementById("errorMsg");
+    el.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i>' + msg;
+    el.style.display = "block";
+  }
+
+  function clearMessages() {
+    document.getElementById("errorMsg").style.display = "none";
+    document.getElementById("successMsg").style.display = "none";
+  }
+
+  /* ── PASSWORD TOGGLE ── */
+  function makeToggle(toggleId, inputId) {
+    document.getElementById(toggleId).addEventListener("click", function () {
+      const input = document.getElementById(inputId);
+      const hidden = input.type === "password";
+      input.type = hidden ? "text" : "password";
+      this.classList.toggle("fa-eye", !hidden);
+      this.classList.toggle("fa-eye-slash", hidden);
+    });
+  }
+  makeToggle("togglePassword", "password");
+  makeToggle("toggleConfirm", "confirmPassword");
+
+  /* ── STRENGTH BAR ── */
+  function checkStrength() {
+    const val = document.getElementById("password").value;
+    const segs = ["s1","s2","s3","s4"].map(id => document.getElementById(id));
+    let score = 0;
+    if (val.length >= 6) score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const colors = ["#ef4444","#f97316","#eab308","#22c55e"];
+    segs.forEach((s, i) => {
+      s.style.background = i < score ? colors[score - 1] : "rgba(255,255,255,0.1)";
+    });
+  }
+
+  /* ── MATCH INDICATOR ── */
+  function checkMatch() {
+    const pw = document.getElementById("password").value;
+    const cp = document.getElementById("confirmPassword").value;
+    const el = document.getElementById("matchIndicator");
+    if (!cp) { el.style.display = "none"; return; }
+    el.style.display = "block";
+    if (pw === cp) {
+      el.innerHTML = '<i class="fas fa-check-circle" style="color:#22c55e;"></i> <span style="color:#4ade80;">Passwords match</span>';
+    } else {
+      el.innerHTML = '<i class="fas fa-times-circle" style="color:#ef4444;"></i> <span style="color:#f87171;">Passwords do not match</span>';
+    }
+  }
+
+  /* ── SIGNUP ── */
+  function signup() {
+    const email    = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const confirm  = document.getElementById("confirmPassword").value;
+    const role     = document.getElementById("role").value;
+    const btn      = document.getElementById("signupBtn");
+
+    clearMessages();
+
+    // --- Client-side validation ---
+    if (!email || !password || !confirm || !role) {
+      showError("Please fill in all fields."); return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError("Please enter a valid email address."); return;
+    }
+    if (password.length < 6) {
+      showError("Password must be at least 6 characters."); return;
+    }
+    if (password !== confirm) {
+      showError("Passwords do not match!"); return;
+    }
+
+    // --- Show loader & disable button ---
+    document.getElementById("loader").style.display = "flex";
+    btn.disabled = true;
+
+    // --- POST to Django API ---
+    fetch("http://127.0.0.1:8000/api/signup/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": getCookie("csrftoken")   // ← FIX: include CSRF token
+      },
+      body: JSON.stringify({ email, password, role })
+    })
+    .then(res => {
+      // ← FIX: handle non-JSON (e.g. 500 HTML error page)
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error(`Server returned ${res.status} — check your Django server is running.`);
+      }
+      return res.json();
+    })
+    .then(data => {
+      document.getElementById("loader").style.display = "none";
+      btn.disabled = false;
+
+      if (data.status === "success") {
+        document.getElementById("successMsg").style.display = "block";
+        setTimeout(() => { window.location.href = "/"; }, 1500);
+      } else {
+        showError(data.message || "Sign up failed. Please try again.");
+      }
+    })
+    .catch(err => {
+      document.getElementById("loader").style.display = "none";
+      btn.disabled = false;
+      console.error("Signup error:", err);
+      // ← FIX: give a useful, specific error message
+      if (!navigator.onLine) {
+        showError("No internet connection. Please check your network.");
+      } else if (err.message.includes("Failed to fetch")) {
+        showError("Cannot reach the server. Make sure your Django server is running on port 8000.");
+      } else {
+        showError(err.message || "Something went wrong. Please try again.");
+      }
+    });
+  }
+
+  /* ── Enter key ── */
+  document.addEventListener("keydown", e => { if (e.key === "Enter") signup(); });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGS – Student Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --green:#22c55e;--green-dark:#16a34a;--green-glow:rgba(34,197,94,0.25);
+  --dark:#070d1a;--sidebar:#0b1221;--card:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.07);--muted:rgba(255,255,255,0.4);
+  --text:#eef2ff;--sw:260px;--ease:cubic-bezier(0.4,0,0.2,1);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,0.018) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0;}
+
+/* LAYOUT */
+.layout{display:flex;min-height:100vh;position:relative;z-index:1;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:98;backdrop-filter:blur(4px);}
+.overlay.open{display:block;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);height:100vh;background:var(--sidebar);border-right:1px solid var(--border);position:fixed;top:0;left:0;display:flex;flex-direction:column;padding:20px 14px;transition:transform 0.3s var(--ease);z-index:99;overflow-y:auto;}
+.brand{display:flex;align-items:center;gap:11px;padding:8px 8px 20px;border-bottom:1px solid var(--border);margin-bottom:6px;}
+.brand-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--green),var(--green-dark));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 16px var(--green-glow);flex-shrink:0;}
+.brand-text{font-size:1rem;font-weight:700;line-height:1.1;}
+.brand-text small{display:block;font-size:0.62rem;color:var(--muted);font-weight:400;}
+.nav-label{font-size:0.6rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1.3px;padding:14px 10px 5px;}
+.nav-link{display:flex;align-items:center;gap:11px;padding:10px 13px;margin:2px 0;border-radius:9px;text-decoration:none;color:rgba(255,255,255,0.6);font-size:0.85rem;font-weight:500;transition:all 0.25s;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+.nav-link:hover{background:rgba(34,197,94,0.08);color:var(--text);}
+.nav-link.active{background:rgba(34,197,94,0.14);color:var(--green);font-weight:600;position:relative;}
+.nav-link.active::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;background:var(--green);border-radius:0 3px 3px 0;}
+.nav-link i{width:17px;text-align:center;font-size:13px;}
+.sidebar-bottom{margin-top:auto;padding-top:14px;border-top:1px solid var(--border);}
+.user-pill{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.13);margin-bottom:10px;}
+.avatar{width:34px;height:34px;background:linear-gradient(135deg,var(--green),#065f46);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.user-meta .uname{font-size:0.8rem;font-weight:600;}
+.user-meta .urole{font-size:0.65rem;color:var(--green);}
+.btn-logout{width:100%;padding:9px 13px;background:rgba(239,68,68,0.09);border:1px solid rgba(239,68,68,0.18);border-radius:9px;color:#f87171;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:500;display:flex;align-items:center;gap:9px;cursor:pointer;transition:all 0.25s;}
+.btn-logout:hover{background:rgba(239,68,68,0.18);border-color:rgba(239,68,68,0.35);}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{position:sticky;top:0;background:rgba(7,13,26,0.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;z-index:50;}
+.hamburger{display:none;background:none;border:none;color:white;font-size:19px;cursor:pointer;padding:6px;border-radius:8px;}
+.hamburger:hover{background:rgba(255,255,255,0.07);}
+.page-title{font-size:0.95rem;font-weight:600;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.ticon{width:34px;height:34px;background:var(--card);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;transition:all 0.25s;font-size:13px;position:relative;}
+.ticon:hover{background:rgba(34,197,94,0.08);color:var(--green);border-color:rgba(34,197,94,0.25);}
+.ndot{position:absolute;top:5px;right:5px;width:6px;height:6px;background:var(--green);border-radius:50%;border:1.5px solid var(--dark);}
+
+/* PAGE SECTIONS */
+.page-body{padding:24px;flex:1;}
+.section{display:none;}
+.section.active{display:block;}
+
+/* WELCOME */
+.welcome-banner{background:linear-gradient(135deg,rgba(34,197,94,0.11),rgba(34,197,94,0.03));border:1px solid rgba(34,197,94,0.16);border-radius:14px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;position:relative;overflow:hidden;}
+.welcome-banner::after{content:'';position:absolute;right:-30px;top:-30px;width:140px;height:140px;background:radial-gradient(circle,rgba(34,197,94,0.1),transparent 70%);border-radius:50%;}
+.welcome-text h2{font-size:1.3rem;font-weight:700;margin-bottom:3px;}
+.welcome-text p{font-size:0.8rem;color:var(--muted);}
+.welcome-emoji{font-size:2.8rem;position:relative;z-index:1;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:18px;display:flex;flex-direction:column;gap:10px;transition:all 0.3s;animation:fadeUp 0.5s ease both;}
+.stat-card:nth-child(1){animation-delay:.05s;}.stat-card:nth-child(2){animation-delay:.1s;}.stat-card:nth-child(3){animation-delay:.15s;}.stat-card:nth-child(4){animation-delay:.2s;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.stat-card:hover{border-color:rgba(34,197,94,0.28);box-shadow:0 6px 28px rgba(34,197,94,0.09);transform:translateY(-2px);}
+.stat-top{display:flex;align-items:center;justify-content:space-between;}
+.stat-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.ico-g{background:rgba(34,197,94,0.13);color:var(--green);}
+.ico-b{background:rgba(59,130,246,0.13);color:#60a5fa;}
+.ico-y{background:rgba(234,179,8,0.13);color:#facc15;}
+.ico-p{background:rgba(168,85,247,0.13);color:#c084fc;}
+.stat-badge{font-size:0.62rem;font-weight:600;padding:2px 7px;border-radius:20px;background:rgba(34,197,94,0.11);color:var(--green);}
+.stat-val{font-family:'DM Mono',monospace;font-size:1.8rem;font-weight:500;line-height:1;}
+.stat-lbl{font-size:0.75rem;color:var(--muted);}
+
+/* CONTENT CARDS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px;}
+.ccard{background:var(--card);border:1px solid var(--border);border-radius:13px;overflow:hidden;animation:fadeUp 0.5s ease 0.2s both;}
+.ccard-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ccard-title{font-size:0.85rem;font-weight:600;display:flex;align-items:center;gap:7px;}
+.ccard-title i{color:var(--green);font-size:12px;}
+.view-all{font-size:0.7rem;color:var(--green);cursor:pointer;font-weight:500;background:none;border:none;}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{font-size:0.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;padding:10px 18px;text-align:left;border-bottom:1px solid var(--border);}
+.data-table td{font-size:0.82rem;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.03);}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:rgba(255,255,255,0.02);}
+
+/* BADGES */
+.badge{font-size:0.68rem;font-weight:600;padding:3px 9px;border-radius:20px;}
+.badge-green{background:rgba(34,197,94,0.13);color:#4ade80;}
+.badge-blue{background:rgba(59,130,246,0.13);color:#60a5fa;}
+.badge-yellow{background:rgba(234,179,8,0.13);color:#facc15;}
+.badge-red{background:rgba(239,68,68,0.13);color:#f87171;}
+.badge-purple{background:rgba(168,85,247,0.13);color:#c084fc;}
+.badge-gray{background:rgba(255,255,255,0.07);color:var(--muted);}
+
+/* PROGRESS */
+.prog-item{padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.03);}
+.prog-item:last-child{border-bottom:none;}
+.prog-top{display:flex;justify-content:space-between;margin-bottom:7px;font-size:0.8rem;}
+.prog-track{height:5px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:10px;transition:width 1.2s var(--ease);}
+
+/* SECTION HEADER */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.sec-header h3{font-size:1rem;font-weight:600;}
+
+/* SUBMISSION FORM */
+.form-group{margin-bottom:14px;}
+.form-label{font-size:0.78rem;font-weight:500;color:var(--muted);margin-bottom:6px;display:block;}
+.form-input{width:100%;padding:10px 14px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;transition:all 0.25s;}
+.form-input:focus{border-color:var(--green);background:rgba(34,197,94,0.07);box-shadow:0 0 0 3px rgba(34,197,94,0.1);}
+.form-input::placeholder{color:var(--muted);}
+textarea.form-input{resize:vertical;min-height:100px;}
+select.form-input option{background:#0f172a;}
+.btn-primary{padding:10px 22px;background:linear-gradient(90deg,var(--green),var(--green-dark));border:none;border-radius:9px;color:white;font-family:'DM Sans',sans-serif;font-size:0.86rem;font-weight:600;cursor:pointer;transition:all 0.25s;display:inline-flex;align-items:center;gap:7px;}
+.btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px);}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-state i{font-size:2.5rem;margin-bottom:12px;display:block;opacity:0.4;}
+.empty-state p{font-size:0.85rem;}
+
+/* LOADER */
+.loader{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,0.1);border-top-color:var(--green);border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(6px);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#0f172a;border:1px solid rgba(255,255,255,0.09);border-radius:16px;padding:30px;width:320px;text-align:center;animation:popIn 0.22s ease;}
+@keyframes popIn{from{opacity:0;transform:scale(0.93);}to{opacity:1;transform:scale(1);}}
+.modal-ico{width:56px;height:56px;background:rgba(239,68,68,0.11);border:1px solid rgba(239,68,68,0.22);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:22px;color:#f87171;}
+.modal h3{font-size:1.05rem;font-weight:700;margin-bottom:7px;}
+.modal p{font-size:0.8rem;color:var(--muted);margin-bottom:22px;}
+.modal-btns{display:flex;gap:10px;}
+.btn-cancel{flex:1;padding:10px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:9px;color:white;font-family:'DM Sans',sans-serif;font-size:0.83rem;cursor:pointer;transition:all 0.25s;}
+.btn-cancel:hover{background:rgba(255,255,255,0.1);}
+.btn-confirm{flex:1;padding:10px;background:linear-gradient(135deg,#ef4444,#dc2626);border:none;border-radius:9px;color:white;font-family:'DM Sans',sans-serif;font-size:0.83rem;font-weight:600;cursor:pointer;transition:all 0.25s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-confirm:hover{filter:brightness(1.1);}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);box-shadow:8px 0 40px rgba(0,0,0,0.5);}
+  .main{margin-left:0;}
+  .hamburger{display:flex;}
+  .page-body{padding:14px;}
+  .grid-2{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .welcome-banner{flex-direction:column;text-align:center;gap:10px;padding:16px;}
+}
+@media(max-width:380px){.stats-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOGOUT MODAL -->
+<div class="modal-overlay" id="logoutModal">
+  <div class="modal">
+    <div class="modal-ico"><i class="fas fa-sign-out-alt"></i></div>
+    <h3>Log Out?</h3>
+    <p>You'll be signed out of your student portal.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('logoutModal')">Cancel</button>
+      <button class="btn-confirm" id="logoutBtn" onclick="doLogout()">
+        <i class="fas fa-sign-out-alt"></i> Log Out
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fas fa-graduation-cap" style="color:white;"></i></div>
+      <div class="brand-text">AGS Portal <small>Student Dashboard</small></div>
+    </div>
+
+    <span class="nav-label">Main</span>
+    <button class="nav-link active" onclick="showSection('dashboard',this)">
+      <i class="fas fa-home"></i> Dashboard
+    </button>
+    <button class="nav-link" onclick="showSection('subjects',this)">
+      <i class="fas fa-book-open"></i> My Subjects
+    </button>
+    <button class="nav-link" onclick="showSection('assignments',this)">
+      <i class="fas fa-tasks"></i> Assignments
+    </button>
+    <button class="nav-link" onclick="showSection('submissions',this)">
+      <i class="fas fa-upload"></i> Submit Work
+    </button>
+
+    <span class="nav-label">Results</span>
+    <button class="nav-link" onclick="showSection('grades',this)">
+      <i class="fas fa-star"></i> My Grades
+    </button>
+    <button class="nav-link" onclick="showSection('feedback',this)">
+      <i class="fas fa-comment-dots"></i> Feedback
+    </button>
+
+    <span class="nav-label">Account</span>
+    <button class="nav-link" onclick="showSection('profile',this)">
+      <i class="fas fa-user-circle"></i> Profile
+    </button>
+
+    <div class="sidebar-bottom">
+      <div class="user-pill">
+        <div class="avatar" id="sidebarAvatar">ST</div>
+        <div class="user-meta">
+          <div class="uname" id="sidebarName">Loading…</div>
+          <div class="urole">Student</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="openModal('logoutModal')">
+        <i class="fas fa-sign-out-alt"></i> Log Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <span class="page-title" id="pageTitle">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        
+      <div class="ticon" onclick="toggleNotifications()" id="bellBtn">
+    <i class="fas fa-bell"></i>
+    <span class="ndot" id="notifDot"></span>
+</div>
+<div class="ticon" onclick="toggleSearch()" id="searchBtn">
+    <i class="fas fa-search"></i>
+</div>
+
+
+<div id="notifPanel" style="
+    display:none;position:fixed;top:60px;right:20px;
+    width:300px;background:#0f172a;border:1px solid rgba(255,255,255,0.09);
+    border-radius:13px;box-shadow:0 16px 48px rgba(0,0,0,0.5);
+    z-index:150;overflow:hidden;animation:popIn 0.2s ease;">
+    <div style="padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.07);
+                display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:0.85rem;font-weight:600;">Notifications</span>
+        <span onclick="clearNotifications()"
+              style="font-size:0.7rem;color:var(--green);cursor:pointer;">
+            Clear all
+        </span>
+    </div>
+    <div id="notifList" style="max-height:300px;overflow-y:auto;"></div>
+</div>
+
+
+<div id="searchBar" style="
+    display:none;padding:12px 26px;
+    background:rgba(7,13,26,0.95);
+    border-bottom:1px solid rgba(255,255,255,0.06);">
+    <input id="searchInput" type="text"
+        placeholder="Search subjects, assignments, grades…"
+        oninput="runSearch()"
+        style="width:100%;padding:10px 16px;
+               background:rgba(255,255,255,0.06);
+               border:1px solid rgba(255,255,255,0.1);
+               border-radius:9px;color:white;
+               font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;">
+    <div id="searchResults" style="margin-top:10px;"></div>
+</div>
+
+
+
+
+
+
+
+
+
+    </div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="section active" id="sec-dashboard">
+        <div class="welcome-banner">
+          <div class="welcome-text">
+            <h2 id="welcomeMsg">Good day! 👋</h2>
+            <p>Here's your academic overview for this term.</p>
+          </div>
+          <div class="welcome-emoji">🎓</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-ico ico-g"><i class="fas fa-book"></i></div><span class="stat-badge" id="subBadge">—</span></div>
+            <div class="stat-val" id="statSubjects">—</div>
+            <div class="stat-lbl">Enrolled Subjects</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-ico ico-b"><i class="fas fa-tasks"></i></div><span class="stat-badge" style="background:rgba(59,130,246,0.11);color:#60a5fa;" id="subBadge2">—</span></div>
+            <div class="stat-val" id="statSubmissions">—</div>
+            <div class="stat-lbl">Submissions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-ico ico-y"><i class="fas fa-star"></i></div><span class="stat-badge" style="background:rgba(234,179,8,0.11);color:#facc15;">Grade</span></div>
+            <div class="stat-val" id="statAvgGrade">—</div>
+            <div class="stat-lbl">Average Grade</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-ico ico-p"><i class="fas fa-check-circle"></i></div><span class="stat-badge" style="background:rgba(168,85,247,0.11);color:#c084fc;">Done</span></div>
+            <div class="stat-val" id="statGraded">—</div>
+            <div class="stat-lbl">Graded</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="ccard">
+            <div class="ccard-head">
+              <div class="ccard-title"><i class="fas fa-book-open"></i> My Subjects</div>
+              <button class="view-all" onclick="showSection('subjects',null)">View all →</button>
+            </div>
+            <div id="dashSubjectList"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading…</p></div></div>
+          </div>
+          <div class="ccard">
+            <div class="ccard-head">
+              <div class="ccard-title"><i class="fas fa-star"></i> Recent Grades</div>
+              <button class="view-all" onclick="showSection('grades',null)">View all →</button>
+            </div>
+            <div id="dashGradeList"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading…</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SUBJECTS ── -->
+      <div class="section" id="sec-subjects">
+        <div class="sec-header"><h3><i class="fas fa-book-open" style="color:var(--green);margin-right:8px;"></i>My Subjects</h3></div>
+        <div class="ccard">
+          <table class="data-table">
+            <thead><tr><th>Code</th><th>Subject</th><th>Teacher</th><th>Assignments</th></tr></thead>
+            <tbody id="subjectTable"><tr><td colspan="4" style="text-align:center;padding:30px;color:var(--muted);">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── ASSIGNMENTS ── -->
+      <div class="section" id="sec-assignments">
+        <div class="sec-header"><h3><i class="fas fa-tasks" style="color:var(--green);margin-right:8px;"></i>Assignments</h3></div>
+        <div class="ccard">
+          <table class="data-table">
+            <thead><tr><th>Title</th><th>Subject</th><th>Type</th><th>Due Date</th><th>Status</th></tr></thead>
+            <tbody id="assignmentTable"><tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted);">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── SUBMIT WORK ── -->
+      <div class="section" id="sec-submissions">
+        <div class="sec-header"><h3><i class="fas fa-upload" style="color:var(--green);margin-right:8px;"></i>Submit Work</h3></div>
+        <div class="ccard" style="padding:22px;">
+          <div class="form-group">
+            <label class="form-label">Select Assignment</label>
+            <select class="form-input" id="submitAssignment" onchange="loadQuestions()">
+              <option value="">— Choose an assignment —</option>
+            </select>
+          </div>
+          <div id="questionsArea"></div>
+          <div class="form-group" id="submitBtnGroup" style="display:none;">
+            <button class="btn-primary" onclick="submitAnswers()">
+              <i class="fas fa-paper-plane"></i> Submit Answers
+            </button>
+          </div>
+          <div id="submitMsg" style="margin-top:12px;font-size:0.83rem;"></div>
+        </div>
+      </div>
+
+      <!-- ── GRADES ── -->
+      <div class="section" id="sec-grades">
+        <div class="sec-header"><h3><i class="fas fa-star" style="color:var(--green);margin-right:8px;"></i>My Grades</h3></div>
+        <div class="ccard">
+          <table class="data-table">
+            <thead><tr><th>Assignment</th><th>Subject</th><th>Score</th><th>Grade</th><th>Date</th></tr></thead>
+            <tbody id="gradesTable"><tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted);">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── FEEDBACK ── -->
+      <div class="section" id="sec-feedback">
+        <div class="sec-header"><h3><i class="fas fa-comment-dots" style="color:var(--green);margin-right:8px;"></i>Teacher Feedback</h3></div>
+        <div id="feedbackList"></div>
+      </div>
+
+      <!-- ── PROFILE ── -->
+      <div class="section" id="sec-profile">
+        <div class="sec-header"><h3><i class="fas fa-user-circle" style="color:var(--green);margin-right:8px;"></i>My Profile</h3></div>
+        <div class="ccard" style="padding:24px;max-width:500px;">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border);">
+            <div class="avatar" style="width:60px;height:60px;font-size:22px;" id="profileAvatar">ST</div>
+            <div>
+              <div style="font-size:1.1rem;font-weight:700;" id="profileName">—</div>
+              <div style="font-size:0.78rem;color:var(--green);">Student</div>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Email</label><div class="form-input" style="cursor:default;" id="profileEmail">—</div></div>
+          <div class="form-group"><label class="form-label">Student ID</label><div class="form-input" style="cursor:default;" id="profileId">—</div></div>
+        </div>
+      </div>
+
+    </div><!-- /page-body -->
+  </div><!-- /main -->
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8000/api';
+let dashData = null;
+
+/* ── HELPERS ── */
+function getCookie(n){const m=document.cookie.match(new RegExp('(^| )'+n+'=([^;]+)'));return m?decodeURIComponent(m[2]):null;}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('open');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
+
+function gradeColor(l){
+  if(!l)return 'badge-gray';
+  if(l.startsWith('A'))return 'badge-green';
+  if(l.startsWith('B'))return 'badge-blue';
+  if(l.startsWith('C'))return 'badge-yellow';
+  return 'badge-red';
+}
+
+function typeLabel(t){
+  return{mcq:'<span class="badge badge-blue">MCQ</span>',
+         short:'<span class="badge badge-purple">Short</span>',
+         essay:'<span class="badge badge-yellow">Essay</span>'}[t]||t;
+}
+
+/* ── NAVIGATION ── */
+function showSection(id, btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(a=>a.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  const titles={
+    dashboard:'Dashboard',subjects:'My Subjects',assignments:'Assignments',
+    submissions:'Submit Work',grades:'My Grades',feedback:'Feedback',profile:'Profile'
+  };
+  document.getElementById('pageTitle').textContent = titles[id]||id;
+  if(window.innerWidth<=768) closeSidebar();
+}
+
+/* ── LOAD DASHBOARD DATA ── */
+async function loadDashboard(){
+  try{
+    const res  = await fetch(`${API}/dashboard/`,{credentials:'include'});
+    const data = await res.json();
+    if(data.status!=='success'){ window.location.href='/'; return; }
+    dashData = data;
+
+    // ── Sidebar & profile
+    const initials = (data.email||'ST').substring(0,2).toUpperCase();
+    document.getElementById('sidebarAvatar').textContent = initials;
+    document.getElementById('sidebarName').textContent   = data.email||'Student';
+    document.getElementById('profileAvatar').textContent = initials;
+    document.getElementById('profileName').textContent   = data.email||'—';
+    document.getElementById('profileEmail').textContent  = data.email||'—';
+    document.getElementById('profileId').textContent     = data.student_id||'—';
+
+    // ── Welcome greeting  ✅ FIXED: corrected ternary quotes
+    const hr = new Date().getHours();
+    const greet = hr<12 ? 'Good morning' : hr<17 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('welcomeMsg').textContent = `${greet}! 👋`;
+
+    // ── Stats
+    const s = data.stats||{};
+    document.getElementById('statSubjects').textContent    = s.total_subjects||0;
+    document.getElementById('statSubmissions').textContent = s.total_submissions||0;
+    document.getElementById('statGraded').textContent      = s.graded||0;
+    document.getElementById('subBadge').textContent        = s.total_subjects||0;
+    document.getElementById('subBadge2').textContent       = s.total_submissions||0;
+
+    // ── Average grade  ✅ FIXED: define grades first, then use it
+    const grades = data.grades||[];
+    const gradedItems = grades.filter(g=>g.percentage!==undefined && g.percentage!==null);
+    const avg = gradedItems.length
+      ? (gradedItems.reduce((a,b)=>a+(b.percentage||0),0)/gradedItems.length).toFixed(1)+'%'
+      : '—';
+    document.getElementById('statAvgGrade').textContent = avg;
+
+    // ── Subjects list (dashboard preview)
+    const subjects = data.subjects||[];
+    document.getElementById('dashSubjectList').innerHTML = subjects.length
+      ? subjects.map(s=>`
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.03);">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;"></div>
+            <div style="flex:1;font-size:0.82rem;font-weight:500;">${s.name}</div>
+            <span class="badge badge-gray">${s.code}</span>
+          </div>`).join('')
+      : '<div class="empty-state"><i class="fas fa-book"></i><p>No subjects enrolled</p></div>';
+
+    // ── Recent grades (dashboard preview — last 4)
+    const recent = grades.slice(-4).reverse();
+    document.getElementById('dashGradeList').innerHTML = recent.length
+      ? recent.map(g=>`
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.03);">
+            <div style="flex:1;font-size:0.82rem;">${g.assignment}</div>
+            <span class="badge ${gradeColor(g.letter_grade)}">${g.letter_grade||'Pending'}</span>
+          </div>`).join('')
+      : '<div class="empty-state"><i class="fas fa-star"></i><p>No grades yet</p></div>';
+
+    // ── Full subjects table
+    document.getElementById('subjectTable').innerHTML = subjects.length
+      ? subjects.map(s=>`
+          <tr>
+            <td><span class="badge badge-gray">${s.code}</span></td>
+            <td>${s.name}</td>
+            <td>${s.teacher||'—'}</td>
+            <td>${s.assignments||0}</td>
+          </tr>`).join('')
+      : '<tr><td colspan="4" style="text-align:center;padding:30px;color:var(--muted);">No subjects enrolled yet</td></tr>';
+
+    // ── Assignments table
+    const assignments = data.assignments||[];
+    document.getElementById('assignmentTable').innerHTML = assignments.length
+      ? assignments.map(a=>`
+          <tr>
+            <td>${a.title}</td>
+            <td>${a.subject}</td>
+            <td>${typeLabel(a.atype)}</td>
+            <td>${a.due_date ? new Date(a.due_date).toLocaleDateString() : '—'}</td>
+            <td><span class="badge ${a.submitted?'badge-green':'badge-yellow'}">${a.submitted?'Submitted':'Pending'}</span></td>
+          </tr>`).join('')
+      : '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted);">No assignments yet</td></tr>';
+
+    // ── Submit dropdown — only unsubmitted assignments
+    const pending = assignments.filter(a=>!a.submitted);
+    const sel = document.getElementById('submitAssignment');
+    sel.innerHTML = '<option value="">— Choose an assignment —</option>'
+      + pending.map(a=>`
+          <option value="${a.id}"
+            data-type="${a.atype}"
+            data-questions='${JSON.stringify(a.questions||[])}'>
+            ${a.title} (${a.subject})
+          </option>`).join('');
+
+    // ── Full grades table
+    document.getElementById('gradesTable').innerHTML = grades.length
+      ? grades.map(g=>`
+          <tr>
+            <td>${g.assignment}</td>
+            <td>${g.subject}</td>
+            <td>${g.percentage!==undefined ? g.percentage+'%' : '—'}</td>
+            <td><span class="badge ${gradeColor(g.letter_grade)}">${g.letter_grade||'Pending'}</span></td>
+            <td>${g.graded_at ? new Date(g.graded_at).toLocaleDateString() : '—'}</td>
+          </tr>`).join('')
+      : '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted);">No grades yet</td></tr>';
+
+    // ── Feedback section
+    const withFeedback = grades.filter(g=>g.feedback);
+    document.getElementById('feedbackList').innerHTML = withFeedback.length
+      ? withFeedback.map(g=>`
+          <div class="ccard" style="margin-bottom:14px;padding:18px;">
+            <div style="font-size:0.85rem;font-weight:600;margin-bottom:4px;">${g.assignment}</div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-bottom:10px;">
+              ${g.subject} · <span class="badge ${gradeColor(g.letter_grade)}">${g.letter_grade}</span>
+            </div>
+            <div style="font-size:0.83rem;color:rgba(255,255,255,0.75);line-height:1.6;">${g.feedback}</div>
+          </div>`).join('')
+      : '<div class="empty-state"><i class="fas fa-comment-dots"></i><p>No feedback received yet</p></div>';
+
+  }catch(e){
+    console.error('Dashboard load error:', e);
+    // Don't redirect on error — show message instead so you can debug
+    document.getElementById('dashSubjectList').innerHTML =
+      '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Could not load data. Is the Django server running?</p></div>';
+  }
+}
+
+/* ── LOAD QUESTIONS FOR SUBMISSION ── */
+function loadQuestions(){
+  const sel  = document.getElementById('submitAssignment');
+  const opt  = sel.options[sel.selectedIndex];
+  const area = document.getElementById('questionsArea');
+  const btnG = document.getElementById('submitBtnGroup');
+  document.getElementById('submitMsg').innerHTML = '';
+
+  if(!sel.value){ area.innerHTML=''; btnG.style.display='none'; return; }
+
+  let questions=[];
+  try{ questions=JSON.parse(opt.dataset.questions||'[]'); }catch(e){}
+  const atype = opt.dataset.type;
+
+  if(!questions.length){
+    area.innerHTML='<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>No questions found for this assignment</p></div>';
+    btnG.style.display='none'; return;
+  }
+
+  let html='';
+  questions.forEach((q,i)=>{
+    html+=`<div class="form-group"><label class="form-label">Q${i+1}: ${q.q||q.question||''}</label>`;
+    if(atype==='mcq' && q.options){
+      html+=q.options.map(o=>`
+        <label style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:7px;cursor:pointer;font-size:0.83rem;margin-bottom:4px;">
+          <input type="radio" name="q${i}" value="${o}" style="accent-color:var(--green);"> ${o}
+        </label>`).join('');
+    } else {
+      html+=`<textarea class="form-input" id="ans_${i}" placeholder="Type your answer here…"></textarea>`;
+    }
+    html+='</div>';
+  });
+  area.innerHTML=html;
+  btnG.style.display='block';
+}
+
+/* ── SUBMIT ANSWERS ── */
+async function submitAnswers(){
+  const sel = document.getElementById('submitAssignment');
+  const aId = sel.value;
+  if(!aId){ return; }
+
+  const opt   = sel.options[sel.selectedIndex];
+  const atype = opt.dataset.type;
+  let questions=[];
+  try{ questions=JSON.parse(opt.dataset.questions||'[]'); }catch(e){}
+
+  const answers={};
+  questions.forEach((q,i)=>{
+    if(atype==='mcq'){
+      const r=document.querySelector(`input[name="q${i}"]:checked`);
+      answers[`q${i+1}`]=r?r.value:'';
+    } else {
+      answers[`q${i+1}`]=(document.getElementById(`ans_${i}`)||{}).value||'';
+    }
+  });
+
+  const msgEl=document.getElementById('submitMsg');
+  msgEl.innerHTML='<span class="loader"></span> Submitting…';
+
+  try{
+    const res=await fetch(`${API}/submit/`,{
+      method:'POST',
+      credentials:'include',
+      headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+      body:JSON.stringify({assignment_id:aId, answers})
+    });
+    const d=await res.json();
+    if(d.status==='success'){
+      msgEl.innerHTML=`<span style="color:#4ade80;">
+        <i class="fas fa-check-circle"></i>
+        Submitted! Score: <strong>${d.score!==undefined?d.score+'%':'Pending'}</strong>
+        · Grade: <strong>${d.letter_grade||'—'}</strong>
+      </span>`;
+      loadDashboard();
+    } else {
+      msgEl.innerHTML=`<span style="color:#f87171;"><i class="fas fa-times-circle"></i> ${d.message||'Submission failed'}</span>`;
+    }
+  }catch(e){
+    msgEl.innerHTML=`<span style="color:#f87171;"><i class="fas fa-times-circle"></i> Could not reach server. Is Django running?</span>`;
+  }
+}
+
+/* ── LOGOUT ── */
+async function doLogout(){
+  const btn=document.getElementById('logoutBtn');
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Logging out…';
+  btn.disabled=true;
+  try{
+    await fetch(`${API}/logout/`,{
+      method:'POST',credentials:'include',
+      headers:{'X-CSRFToken':getCookie('csrftoken')}
+    });
+  }catch(e){}
+  localStorage.clear(); sessionStorage.clear();
+  window.location.href='/';
+}
+
+/* ── NOTIFICATIONS ── */
+let notifications = [];
+
+function addNotification(msg) {
+    notifications.unshift({ msg, time: new Date().toLocaleTimeString() });
+    renderNotifications();
+}
+
+function renderNotifications() {
+    const dot  = document.getElementById('notifDot');
+    const list = document.getElementById('notifList');
+    if (!list) return;
+
+    if (notifications.length === 0) {
+        dot.style.display = 'none';
+        list.innerHTML = `
+            <div style="padding:24px;text-align:center;
+                        color:rgba(255,255,255,0.35);font-size:0.82rem;">
+                <i class="fas fa-bell-slash"
+                   style="font-size:1.8rem;display:block;margin-bottom:8px;opacity:0.3;">
+                </i>No notifications
+            </div>`;
+    } else {
+        dot.style.display = 'block';
+        list.innerHTML = notifications.map(n => `
+            <div style="padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.04);
+                        font-size:0.82rem;line-height:1.5;">
+                <div>${n.msg}</div>
+                <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);margin-top:3px;">
+                    ${n.time}
+                </div>
+            </div>`).join('');
+    }
+}
+
+function clearNotifications() {
+    notifications = [];
+    renderNotifications();
+}
+
+function toggleNotifications() {
+    const panel  = document.getElementById('notifPanel');
+    const search = document.getElementById('searchBar');
+    search.style.display = 'none';  // close search if open
+    panel.style.display  = panel.style.display === 'none' ? 'block' : 'none';
+    renderNotifications();
+}
+
+// Close notification panel when clicking outside
+document.addEventListener('click', function(e) {
+    const panel = document.getElementById('notifPanel');
+    const btn   = document.getElementById('bellBtn');
+    if (panel && btn && !panel.contains(e.target) && !btn.contains(e.target)) {
+        panel.style.display = 'none';
+    }
+});
+
+/* ── SEARCH ── */
+function toggleSearch() {
+    const bar    = document.getElementById('searchBar');
+    const panel  = document.getElementById('notifPanel');
+    panel.style.display = 'none';  // close notifications if open
+    const isOpen = bar.style.display !== 'none';
+    bar.style.display = isOpen ? 'none' : 'block';
+    if (!isOpen) {
+        document.getElementById('searchInput').focus();
+        document.getElementById('searchResults').innerHTML = '';
+    }
+}
+
+function runSearch() {
+    const query   = document.getElementById('searchInput').value.trim().toLowerCase();
+    const results = document.getElementById('searchResults');
+    if (!query || !dashData) { results.innerHTML = ''; return; }
+
+    const matches = [];
+
+    // Search subjects
+    (dashData.subjects || []).forEach(s => {
+        if (s.name.toLowerCase().includes(query) ||
+            (s.code||'').toLowerCase().includes(query)) {
+            matches.push({ type: 'Subject', label: `${s.name} (${s.code})`, icon: 'fa-book' });
+        }
+    });
+
+    // Search assignments
+    (dashData.assignments || []).forEach(a => {
+        if (a.title.toLowerCase().includes(query) ||
+            a.subject.toLowerCase().includes(query)) {
+            matches.push({ type: 'Assignment', label: `${a.title} — ${a.subject}`, icon: 'fa-tasks' });
+        }
+    });
+
+    // Search grades
+    (dashData.grades || dashData.all_grades || []).forEach(g => {
+        if ((g.assignment||'').toLowerCase().includes(query) ||
+            (g.subject||'').toLowerCase().includes(query) ||
+            (g.letter_grade||'').toLowerCase().includes(query)) {
+            matches.push({
+                type:  'Grade',
+                label: `${g.assignment} — ${g.letter_grade||'Pending'}`,
+                icon:  'fa-star'
+            });
+        }
+    });
+
+    if (!matches.length) {
+        results.innerHTML = `
+            <div style="font-size:0.8rem;color:rgba(255,255,255,0.35);padding:8px 4px;">
+                No results for "${query}"
+            </div>`;
+        return;
+    }
+
+    results.innerHTML = matches.slice(0,6).map(m => `
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;
+                    border-radius:8px;cursor:pointer;transition:background 0.2s;"
+             onmouseover="this.style.background='rgba(255,255,255,0.05)'"
+             onmouseout="this.style.background='none'">
+            <i class="fas ${m.icon}"
+               style="color:var(--green);font-size:12px;width:16px;text-align:center;">
+            </i>
+            <div>
+                <div style="font-size:0.8rem;">${m.label}</div>
+                <div style="font-size:0.68rem;color:rgba(255,255,255,0.35);">${m.type}</div>
+            </div>
+        </div>`).join('');
+}
+
+
+
+
+
+
+
+
+
+
+
+
+window.addEventListener('resize',()=>{ if(window.innerWidth>768) closeSidebar(); });
+document.getElementById('logoutModal').addEventListener('click',function(e){ if(e.target===this) closeModal('logoutModal'); });
+loadDashboard();
+</script>
+</body>
+</html>

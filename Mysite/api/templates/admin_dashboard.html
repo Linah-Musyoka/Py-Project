@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGS – Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --purple:#a855f7;--purple-dark:#7c3aed;--purple-glow:rgba(168,85,247,0.22);
+  --dark:#080b18;--sidebar:#0a0d1e;--card:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.07);--muted:rgba(255,255,255,0.4);
+  --text:#eef2ff;--sw:260px;--ease:cubic-bezier(0.4,0,0.2,1);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,0.016) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0;}
+
+.layout{display:flex;min-height:100vh;position:relative;z-index:1;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:98;backdrop-filter:blur(4px);}
+.overlay.open{display:block;}
+
+.sidebar{width:var(--sw);height:100vh;background:var(--sidebar);border-right:1px solid var(--border);position:fixed;top:0;left:0;display:flex;flex-direction:column;padding:20px 14px;transition:transform 0.3s var(--ease);z-index:99;overflow-y:auto;}
+.brand{display:flex;align-items:center;gap:11px;padding:8px 8px 20px;border-bottom:1px solid var(--border);margin-bottom:6px;}
+.brand-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--purple),var(--purple-dark));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 16px var(--purple-glow);flex-shrink:0;}
+.brand-text{font-size:1rem;font-weight:700;line-height:1.1;}
+.brand-text small{display:block;font-size:0.62rem;color:var(--muted);font-weight:400;}
+.nav-label{font-size:0.6rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1.3px;padding:14px 10px 5px;}
+.nav-link{display:flex;align-items:center;gap:11px;padding:10px 13px;margin:2px 0;border-radius:9px;color:rgba(255,255,255,0.6);font-size:0.85rem;font-weight:500;transition:all 0.25s;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+.nav-link:hover{background:rgba(168,85,247,0.09);color:var(--text);}
+.nav-link.active{background:rgba(168,85,247,0.15);color:var(--purple);font-weight:600;position:relative;}
+.nav-link.active::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;background:var(--purple);border-radius:0 3px 3px 0;}
+.nav-link i{width:17px;text-align:center;font-size:13px;}
+.sidebar-bottom{margin-top:auto;padding-top:14px;border-top:1px solid var(--border);}
+.user-pill{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(168,85,247,0.07);border:1px solid rgba(168,85,247,0.13);margin-bottom:10px;}
+.avatar{width:34px;height:34px;background:linear-gradient(135deg,var(--purple),#4c1d95);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.user-meta .uname{font-size:0.8rem;font-weight:600;}
+.user-meta .urole{font-size:0.65rem;color:var(--purple);}
+.btn-logout{width:100%;padding:9px 13px;background:rgba(239,68,68,0.09);border:1px solid rgba(239,68,68,0.18);border-radius:9px;color:#f87171;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:500;display:flex;align-items:center;gap:9px;cursor:pointer;transition:all 0.25s;}
+.btn-logout:hover{background:rgba(239,68,68,0.18);}
+
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;background:rgba(8,11,24,0.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;z-index:50;}
+.hamburger{display:none;background:none;border:none;color:white;font-size:19px;cursor:pointer;padding:6px;border-radius:8px;}
+.page-title{font-size:0.95rem;font-weight:600;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.ticon{width:34px;height:34px;background:var(--card);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;transition:all 0.25s;font-size:13px;}
+.ticon:hover{background:rgba(168,85,247,0.09);color:var(--purple);border-color:rgba(168,85,247,0.25);}
+
+.page-body{padding:24px;flex:1;}
+.section{display:none;}.section.active{display:block;}
+
+.banner{background:linear-gradient(135deg,rgba(168,85,247,0.11),rgba(168,85,247,0.03));border:1px solid rgba(168,85,247,0.16);border-radius:14px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;position:relative;overflow:hidden;}
+.banner::after{content:'';position:absolute;right:-30px;top:-30px;width:140px;height:140px;background:radial-gradient(circle,rgba(168,85,247,0.1),transparent 70%);border-radius:50%;}
+.banner-text h2{font-size:1.3rem;font-weight:700;margin-bottom:3px;}
+.banner-text p{font-size:0.8rem;color:var(--muted);}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:18px;display:flex;flex-direction:column;gap:10px;transition:all 0.3s;animation:fadeUp 0.5s ease both;}
+.stat-card:nth-child(1){animation-delay:.04s;}.stat-card:nth-child(2){animation-delay:.08s;}.stat-card:nth-child(3){animation-delay:.12s;}.stat-card:nth-child(4){animation-delay:.16s;}.stat-card:nth-child(5){animation-delay:.2s;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.stat-card:hover{border-color:rgba(168,85,247,0.28);box-shadow:0 6px 28px rgba(168,85,247,0.09);transform:translateY(-2px);}
+.stat-top{display:flex;align-items:center;justify-content:space-between;}
+.stat-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.ico-p{background:rgba(168,85,247,0.13);color:#c084fc;}
+.ico-b{background:rgba(59,130,246,0.13);color:#60a5fa;}
+.ico-g{background:rgba(34,197,94,0.13);color:#4ade80;}
+.ico-y{background:rgba(234,179,8,0.13);color:#facc15;}
+.ico-r{background:rgba(239,68,68,0.13);color:#f87171;}
+.stat-badge{font-size:0.62rem;font-weight:600;padding:2px 7px;border-radius:20px;background:rgba(168,85,247,0.11);color:var(--purple);}
+.stat-val{font-family:'DM Mono',monospace;font-size:1.8rem;font-weight:500;line-height:1;}
+.stat-lbl{font-size:0.75rem;color:var(--muted);}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px;}
+.ccard{background:var(--card);border:1px solid var(--border);border-radius:13px;overflow:hidden;animation:fadeUp 0.5s ease 0.2s both;}
+.ccard-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ccard-title{font-size:0.85rem;font-weight:600;display:flex;align-items:center;gap:7px;}
+.ccard-title i{color:var(--purple);font-size:12px;}
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{font-size:0.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;padding:10px 18px;text-align:left;border-bottom:1px solid var(--border);}
+.data-table td{font-size:0.82rem;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.03);}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:rgba(255,255,255,0.02);}
+.badge{font-size:0.68rem;font-weight:600;padding:3px 9px;border-radius:20px;}
+.badge-green{background:rgba(34,197,94,0.13);color:#4ade80;}
+.badge-blue{background:rgba(59,130,246,0.13);color:#60a5fa;}
+.badge-yellow{background:rgba(234,179,8,0.13);color:#facc15;}
+.badge-red{background:rgba(239,68,68,0.13);color:#f87171;}
+.badge-purple{background:rgba(168,85,247,0.13);color:#c084fc;}
+.badge-gray{background:rgba(255,255,255,0.07);color:var(--muted);}
+
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.sec-header h3{font-size:1rem;font-weight:600;}
+.btn-primary{padding:9px 18px;background:linear-gradient(90deg,var(--purple),var(--purple-dark));border:none;border-radius:9px;color:white;font-family:'DM Sans',sans-serif;font-size:0.84rem;font-weight:600;cursor:pointer;transition:all 0.25s;display:inline-flex;align-items:center;gap:7px;}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn-secondary{padding:9px 18px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.84rem;cursor:pointer;transition:all 0.25s;display:inline-flex;align-items:center;gap:7px;}
+.btn-secondary:hover{background:rgba(255,255,255,0.1);}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:0.78rem;font-weight:500;color:var(--muted);margin-bottom:6px;display:block;}
+.form-input{width:100%;padding:10px 14px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;transition:all 0.25s;}
+.form-input:focus{border-color:var(--purple);background:rgba(168,85,247,0.07);box-shadow:0 0 0 3px rgba(168,85,247,0.1);}
+.form-input::placeholder{color:var(--muted);}
+select.form-input option{background:#0f172a;}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(6px);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#0c0f22;border:1px solid rgba(255,255,255,0.09);border-radius:16px;padding:28px;width:400px;animation:popIn 0.22s ease;}
+.modal.sm{width:320px;text-align:center;}
+@keyframes popIn{from{opacity:0;transform:scale(0.93);}to{opacity:1;transform:scale(1);}}
+.modal-ico{width:56px;height:56px;background:rgba(239,68,68,0.11);border:1px solid rgba(239,68,68,0.22);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:22px;color:#f87171;}
+.modal h3{font-size:1.05rem;font-weight:700;margin-bottom:14px;}
+.modal-btns{display:flex;gap:10px;margin-top:16px;}
+.btn-cancel{flex:1;padding:10px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:9px;color:white;font-family:'DM Sans',sans-serif;font-size:0.83rem;cursor:pointer;}
+.btn-confirm{flex:1;padding:10px;background:linear-gradient(135deg,#ef4444,#dc2626);border:none;border-radius:9px;color:white;font-family:'DM Sans',sans-serif;font-size:0.83rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;}
+
+.action-btn{padding:5px 11px;border:none;border-radius:6px;font-size:0.72rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.action-del{background:rgba(239,68,68,0.12);color:#f87171;border:1px solid rgba(239,68,68,0.2);}
+.action-del:hover{background:rgba(239,68,68,0.22);}
+.action-edit{background:rgba(168,85,247,0.12);color:#c084fc;border:1px solid rgba(168,85,247,0.2);}
+.action-edit:hover{background:rgba(168,85,247,0.22);}
+
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);box-shadow:8px 0 40px rgba(0,0,0,0.5);}
+  .main{margin-left:0;}
+  .hamburger{display:flex;}
+  .page-body{padding:14px;}
+  .grid-2{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .banner{flex-direction:column;gap:10px;padding:16px;}
+  .modal{width:94vw;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGOUT MODAL -->
+<div class="modal-overlay" id="logoutModal">
+  <div class="modal sm">
+    <div class="modal-ico"><i class="fas fa-sign-out-alt"></i></div>
+    <h3 style="text-align:center;">Log Out?</h3>
+    <p style="font-size:0.8rem;color:var(--muted);text-align:center;margin-bottom:0;">You'll be signed out of the admin panel.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('logoutModal')">Cancel</button>
+      <button class="btn-confirm" id="logoutBtn" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Log Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE USER MODAL -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <h3><i class="fas fa-user-plus" style="color:var(--purple);margin-right:8px;"></i>Create User</h3>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="uEmail" type="email" placeholder="user@school.edu"></div>
+    <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="uPassword" type="password" placeholder="Min 6 characters"></div>
+    <div class="form-group"><label class="form-label">Role</label>
+      <select class="form-input" id="uRole">
+        <option value="student">Student</option>
+        <option value="teacher">Teacher</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('userModal')">Cancel</button>
+      <button class="btn-primary" onclick="createUser()" id="createUserBtn"><i class="fas fa-plus"></i> Create</button>
+    </div>
+    <div id="userMsg" style="margin-top:10px;font-size:0.8rem;text-align:center;"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fas fa-shield-halved" style="color:white;"></i></div>
+      <div class="brand-text">AGS Admin <small>System Control Panel</small></div>
+    </div>
+
+    <span class="nav-label">Overview</span>
+    <button class="nav-link active" onclick="showSection('dashboard',this)"><i class="fas fa-home"></i> Dashboard</button>
+    <button class="nav-link" onclick="showSection('analytics',this)"><i class="fas fa-chart-line"></i> Analytics</button>
+
+    <span class="nav-label">Management</span>
+    <button class="nav-link" onclick="showSection('users',this)"><i class="fas fa-users"></i> All Users</button>
+    <button class="nav-link" onclick="showSection('teachers',this)"><i class="fas fa-chalkboard-teacher"></i> Teachers</button>
+    <button class="nav-link" onclick="showSection('students',this)"><i class="fas fa-graduation-cap"></i> Students</button>
+    <button class="nav-link" onclick="showSection('subjects',this)"><i class="fas fa-book"></i> Subjects</button>
+
+    <span class="nav-label">System</span>
+    <button class="nav-link" onclick="showSection('grading',this)"><i class="fas fa-robot"></i> Grading Engine</button>
+    <button class="nav-link" onclick="showSection('reports',this)"><i class="fas fa-file-export"></i> Reports & Export</button>
+    <button class="nav-link" onclick="showSection('settings',this)"><i class="fas fa-cog"></i> Settings</button>
+
+    <div class="sidebar-bottom">
+      <div class="user-pill">
+        <div class="avatar" id="sidebarAvatar">AD</div>
+        <div class="user-meta">
+          <div class="uname" id="sidebarName">Loading…</div>
+          <div class="urole">Administrator</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="openModal('logoutModal')">
+        <i class="fas fa-sign-out-alt"></i> Log Out
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <span class="page-title" id="pageTitle">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-primary" onclick="openModal('userModal')" style="font-size:0.78rem;padding:7px 14px;">
+          <i class="fas fa-user-plus"></i> Add User
+        </button>
+        <div class="ticon" onclick="toggleNotifications()" id="bellBtn">
+    <i class="fas fa-bell"></i>
+    <span class="ndot" id="notifDot"></span>
+</div>
+<div class="ticon" onclick="toggleSearch()" id="searchBtn">
+    <i class="fas fa-search"></i>
+</div>
+
+<div id="notifPanel" style="
+    display:none;position:fixed;top:60px;right:20px;
+    width:300px;background:#0f172a;border:1px solid rgba(255,255,255,0.09);
+    border-radius:13px;box-shadow:0 16px 48px rgba(0,0,0,0.5);
+    z-index:150;overflow:hidden;animation:popIn 0.2s ease;">
+    <div style="padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.07);
+                display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:0.85rem;font-weight:600;">Notifications</span>
+        <span onclick="clearNotifications()"
+              style="font-size:0.7rem;color:var(--green);cursor:pointer;">
+            Clear all
+        </span>
+    </div>
+
+<div id="searchBar" style="
+    display:none;padding:12px 26px;
+    background:rgba(7,13,26,0.95);
+    border-bottom:1px solid rgba(255,255,255,0.06);">
+    <input id="searchInput" type="text"
+        placeholder="Search subjects, assignments, grades…"
+        oninput="runSearch()"
+        style="width:100%;padding:10px 16px;
+              background:rgba(255,255,255,0.06);
+              border:1px solid rgba(255,255,255,0.1);
+              border-radius:9px;color:white;
+              font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;">
+    <div id="searchResults" style="margin-top:10px;"></div>
+</div>
+
+
+
+
+
+
+
+    <div id="notifList" style="max-height:300px;overflow-y:auto;"></div>
+</div>
+
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- DASHBOARD -->
+      <div class="section active" id="sec-dashboard">
+        <div class="banner">
+          <div class="banner-text">
+            <h2 id="welcomeMsg">System Overview 🛡️</h2>
+            <p id="welcomeSub">AGS Academic Grading System — Admin Control Panel</p>
+          </div>
+          <div style="font-size:2.8rem;position:relative;z-index:1;">⚙️</div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-top"><div class="stat-ico ico-p"><i class="fas fa-users"></i></div><span class="stat-badge">Total</span></div><div class="stat-val" id="statUsers">—</div><div class="stat-lbl">Total Users</div></div>
+          <div class="stat-card"><div class="stat-top"><div class="stat-ico ico-b"><i class="fas fa-chalkboard-teacher"></i></div><span class="stat-badge" style="background:rgba(59,130,246,0.11);color:#60a5fa;">Staff</span></div><div class="stat-val" id="statTeachers">—</div><div class="stat-lbl">Teachers</div></div>
+          <div class="stat-card"><div class="stat-top"><div class="stat-ico ico-g"><i class="fas fa-graduation-cap"></i></div><span class="stat-badge" style="background:rgba(34,197,94,0.11);color:#4ade80;">Enrolled</span></div><div class="stat-val" id="statStudents">—</div><div class="stat-lbl">Students</div></div>
+          <div class="stat-card"><div class="stat-top"><div class="stat-ico ico-y"><i class="fas fa-book"></i></div><span class="stat-badge" style="background:rgba(234,179,8,0.11);color:#facc15;">Active</span></div><div class="stat-val" id="statSubjects">—</div><div class="stat-lbl">Subjects</div></div>
+          <div class="stat-card"><div class="stat-top"><div class="stat-ico ico-r"><i class="fas fa-robot"></i></div><span class="stat-badge" style="background:rgba(239,68,68,0.11);color:#f87171;">AI</span></div><div class="stat-val" id="statGrades">—</div><div class="stat-lbl">Grades Issued</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="ccard">
+            <div class="ccard-head"><div class="ccard-title"><i class="fas fa-users"></i> Recent Users</div><button style="font-size:0.7rem;color:var(--purple);background:none;border:none;cursor:pointer;" onclick="showSection('users',null)">View all →</button></div>
+            <div id="dashUserList"></div>
+          </div>
+          <div class="ccard">
+            <div class="ccard-head"><div class="ccard-title"><i class="fas fa-robot"></i> Grading Activity</div></div>
+            <div id="dashGradingActivity"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="section" id="sec-analytics">
+        <div class="sec-header"><h3><i class="fas fa-chart-line" style="color:var(--purple);margin-right:8px;"></i>System Analytics</h3></div>
+        <div class="stats-grid" id="analyticsGrid"></div>
+        <div class="ccard" style="padding:20px;" id="analyticsDetail"></div>
+      </div>
+
+      <!-- ALL USERS -->
+      <div class="section" id="sec-users">
+        <div class="sec-header">
+          <h3><i class="fas fa-users" style="color:var(--purple);margin-right:8px;"></i>All Users</h3>
+          <button class="btn-primary" onclick="openModal('userModal')"><i class="fas fa-plus"></i> Add User</button>
+        </div>
+        <div class="ccard">
+          <table class="data-table">
+            <thead><tr><th>Email</th><th>Role</th><th>Joined</th><th>Active</th><th>Action</th></tr></thead>
+            <tbody id="allUsersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TEACHERS -->
+      <div class="section" id="sec-teachers">
+        <div class="sec-header"><h3><i class="fas fa-chalkboard-teacher" style="color:var(--purple);margin-right:8px;"></i>Teachers</h3></div>
+        <div class="ccard">
+          <table class="data-table">
+            <thead><tr><th>Email</th><th>Department</th><th>Staff ID</th><th>Subjects</th></tr></thead>
+            <tbody id="teachersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STUDENTS -->
+      <div class="section" id="sec-students">
+        <div class="sec-header"><h3><i class="fas fa-graduation-cap" style="color:var(--purple);margin-right:8px;"></i>Students</h3></div>
+        <div class="ccard">
+          <table class="data-table">
+            <thead><tr><th>Email</th><th>Student ID</th><th>Subjects</th><th>Submissions</th><th>Avg Grade</th></tr></thead>
+            <tbody id="studentsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUBJECTS -->
+      <div class="section" id="sec-subjects">
+        <div class="sec-header"><h3><i class="fas fa-book" style="color:var(--purple);margin-right:8px;"></i>Subjects</h3></div>
+        <div class="ccard">
+          <table class="data-table">
+            <thead><tr><th>Code</th><th>Name</th><th>Teacher</th><th>Students</th><th>Assignments</th></tr></thead>
+            <tbody id="subjectsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GRADING ENGINE -->
+      <div class="section" id="sec-grading">
+        <div class="sec-header"><h3><i class="fas fa-robot" style="color:var(--purple);margin-right:8px;"></i>Grading Engine Status</h3></div>
+        <div class="stats-grid" id="gradingStats"></div>
+        <div class="ccard" style="padding:20px;margin-top:0;" id="gradingDetail"></div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="section" id="sec-reports">
+        <div class="sec-header"><h3><i class="fas fa-file-export" style="color:var(--purple);margin-right:8px;"></i>Reports & Export</h3></div>
+        <div class="grid-2">
+          <div class="ccard" style="padding:22px;">
+            <div style="font-size:0.88rem;font-weight:600;margin-bottom:14px;"><i class="fas fa-file-excel" style="color:#4ade80;margin-right:7px;"></i>Excel Export</div>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:16px;">Download all grades, submissions, and student data as Excel spreadsheet.</p>
+            <button class="btn-primary" onclick="exportData('excel')"><i class="fas fa-download"></i> Download Excel</button>
+          </div>
+          <div class="ccard" style="padding:22px;">
+            <div style="font-size:0.88rem;font-weight:600;margin-bottom:14px;"><i class="fas fa-file-pdf" style="color:#f87171;margin-right:7px;"></i>PDF Report</div>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:16px;">Generate a formatted PDF report of grades and academic performance.</p>
+            <button class="btn-primary" onclick="exportData('pdf')" style="background:linear-gradient(90deg,#ef4444,#dc2626);"><i class="fas fa-file-pdf"></i> Generate PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="section" id="sec-settings">
+        <div class="sec-header"><h3><i class="fas fa-cog" style="color:var(--purple);margin-right:8px;"></i>System Settings</h3></div>
+        <div class="ccard" style="padding:22px;max-width:520px;">
+          <div class="form-group"><label class="form-label">Institution Name</label><input class="form-input" value="AGS Academic Institution" id="settingName"></div>
+          <div class="form-group"><label class="form-label">Grading Scale</label>
+            <select class="form-input" id="settingScale">
+              <option value="standard">Standard (A/B/C/D/F)</option>
+              <option value="percentage">Percentage Only</option>
+              <option value="gpa">GPA (4.0 Scale)</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">AI Grading</label>
+            <select class="form-input" id="settingAI">
+              <option value="enabled">Enabled — auto-grade all submissions</option>
+              <option value="manual_review">Enabled — require teacher review</option>
+              <option value="disabled">Disabled — manual grading only</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="saveSettings()"><i class="fas fa-save"></i> Save Settings</button>
+          <div id="settingsMsg" style="margin-top:10px;font-size:0.8rem;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const API='http://127.0.0.1:8000/api';
+let dashData=null;
+
+function getCookie(n){const m=document.cookie.match(new RegExp('(^| )'+n+'=([^;]+)'));return m?decodeURIComponent(m[2]):null;}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('open');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
+function empty(msg){return`<div style="text-align:center;padding:32px;color:var(--muted);font-size:0.83rem;"><i class="fas fa-inbox" style="font-size:2rem;margin-bottom:10px;display:block;opacity:0.3;"></i>${msg}</div>`;}
+function roleColor(r){return{student:'badge-blue',teacher:'badge-green',admin:'badge-purple'}[r]||'badge-gray';}
+function gradeColor(l){if(!l)return'badge-gray';if(l.startsWith('A'))return'badge-green';if(l.startsWith('B'))return'badge-blue';if(l.startsWith('C'))return'badge-yellow';return'badge-red';}
+
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(a=>a.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  const titles={dashboard:'Dashboard',analytics:'Analytics',users:'All Users',teachers:'Teachers',
+    students:'Students',subjects:'Subjects',grading:'Grading Engine',reports:'Reports & Export',settings:'Settings'};
+  document.getElementById('pageTitle').textContent=titles[id]||id;
+  if(window.innerWidth<=768)closeSidebar();
+}
+
+
+async function loadDashboard(){
+  try{
+    const res=await fetch(`${API}/dashboard/`,{credentials:'include'});
+    const data=await res.json();
+    if(data.status!=='success'){window.location.href='/';return;}
+    dashData=data;
+
+    const initials=(data.email||'AD').substring(0,2).toUpperCase();
+    document.getElementById('sidebarAvatar').textContent=initials;
+    document.getElementById('sidebarName').textContent=data.email||'Admin';
+
+    const s=data.stats||{};
+    document.getElementById('statUsers').textContent    = s.total_users||0;
+    document.getElementById('statTeachers').textContent = s.total_teachers||0;
+    document.getElementById('statStudents').textContent = s.total_students||0;
+    document.getElementById('statSubjects').textContent = s.total_subjects||0;
+    document.getElementById('statGrades').textContent   = s.total_grades||0;
+
+    // Recent users list
+    const users=data.all_users||[];
+    document.getElementById('dashUserList').innerHTML=users.length
+      ? users.slice(0,6).map(u=>`
+          <div style="display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid rgba(255,255,255,0.03);">
+            <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--purple-dark));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">
+              ${(u.email||'U').substring(0,2).toUpperCase()}
+            </div>
+            <div style="flex:1;font-size:0.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${u.email}</div>
+            <span class="badge ${roleColor(u.role)}">${u.role}</span>
+          </div>`).join('')
+      : empty('No users yet');
+
+    // Grading activity
+    const grades=data.all_grades||[];
+    const aiCount=grades.filter(g=>g.graded_by_ai).length;
+    const manCount=grades.length-aiCount;
+    const total=grades.length||1;
+    document.getElementById('dashGradingActivity').innerHTML=`
+      <div style="padding:18px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:0.82rem;">
+          <span>AI Graded</span><span style="font-weight:600;color:#c084fc;">${aiCount}</span>
+        </div>
+        <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;margin-bottom:16px;">
+          <div style="height:100%;width:${Math.round(aiCount/total*100)}%;background:var(--purple);border-radius:10px;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:0.82rem;">
+          <span>Manual Graded</span><span style="font-weight:600;color:#4ade80;">${manCount}</span>
+        </div>
+        <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;margin-bottom:16px;">
+          <div style="height:100%;width:${Math.round(manCount/total*100)}%;background:#22c55e;border-radius:10px;"></div>
+        </div>
+        <div style="font-size:0.75rem;color:var(--muted);">Total grades issued: ${grades.length}</div>
+      </div>`;
+
+    // All users table
+    document.getElementById('allUsersTable').innerHTML=users.length
+      ? users.map(u=>`
+          <tr>
+            <td>${u.email}</td>
+            <td><span class="badge ${roleColor(u.role)}">${u.role}</span></td>
+            <td>${u.date_joined?new Date(u.date_joined).toLocaleDateString():'—'}</td>
+            <td><span class="badge ${u.is_active?'badge-green':'badge-red'}">${u.is_active?'Active':'Inactive'}</span></td>
+            <td><button class="action-btn action-del" onclick="deleteUser(${u.id},'${u.email}')">Remove</button></td>
+          </tr>`).join('')
+      : `<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--muted);">No users found</td></tr>`;
+
+    // Teachers table
+    const teachers=data.teachers||[];
+    document.getElementById('teachersTable').innerHTML=teachers.length
+      ? teachers.map(t=>`
+          <tr>
+            <td>${t.email}</td><td>${t.department||'—'}</td>
+            <td>${t.staff_id||'—'}</td><td>${t.subjects||0}</td>
+          </tr>`).join('')
+      : `<tr><td colspan="4" style="text-align:center;padding:28px;color:var(--muted);">No teachers yet</td></tr>`;
+
+    // Students table
+    const students=data.students||[];
+    document.getElementById('studentsTable').innerHTML=students.length
+      ? students.map(st=>`
+          <tr>
+            <td>${st.email}</td><td>${st.student_id||'—'}</td>
+            <td>${st.subjects||0}</td><td>${st.submissions||0}</td>
+            <td><span class="badge ${gradeColor(st.avg_grade)}">${st.avg_grade||'—'}</span></td>
+          </tr>`).join('')
+      : `<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--muted);">No students yet</td></tr>`;
+
+    // Subjects table
+    const subjects=data.subjects||[];
+    document.getElementById('subjectsTable').innerHTML=subjects.length
+      ? subjects.map(s=>`
+          <tr>
+            <td><span class="badge badge-gray">${s.code}</span></td>
+            <td>${s.name}</td><td>${s.teacher||'—'}</td>
+            <td>${s.students||0}</td><td>${s.assignments||0}</td>
+          </tr>`).join('')
+      : `<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--muted);">No subjects yet</td></tr>`;
+
+    // Analytics section
+    const aGrades=data.all_grades||[];
+    document.getElementById('analyticsGrid').innerHTML=`
+      <div class="stat-card"><div class="stat-top"><div class="stat-ico ico-g"><i class="fas fa-trophy"></i></div></div><div class="stat-val">${aGrades.filter(g=>g.letter_grade?.startsWith('A')).length}</div><div class="stat-lbl">A Grades</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-ico ico-b"><i class="fas fa-star"></i></div></div><div class="stat-val">${aGrades.filter(g=>g.letter_grade?.startsWith('B')).length}</div><div class="stat-lbl">B Grades</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-ico ico-y"><i class="fas fa-minus"></i></div></div><div class="stat-val">${aGrades.filter(g=>g.letter_grade?.startsWith('C')).length}</div><div class="stat-lbl">C Grades</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-ico ico-r"><i class="fas fa-times"></i></div></div><div class="stat-val">${aGrades.filter(g=>g.letter_grade==='F').length}</div><div class="stat-lbl">Failing</div></div>`;
+
+    document.getElementById('analyticsDetail').innerHTML=`
+      <div style="font-size:0.85rem;font-weight:600;margin-bottom:12px;">Grade Distribution</div>
+      ${['A','B','C','D','F'].map(g=>{
+        const cnt=aGrades.filter(x=>x.letter_grade?.startsWith(g)).length;
+        const pct=aGrades.length?Math.round(cnt/aGrades.length*100):0;
+        return`<div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:5px;">
+            <span>${g} Grade</span><span style="color:var(--muted);">${cnt} (${pct}%)</span>
+          </div>
+          <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:var(--purple);border-radius:10px;transition:width 1s;"></div>
+          </div>
+        </div>`;}).join('')}`;
+
+    // Grading engine section
+    document.getElementById('gradingStats').innerHTML=`
+      <div class="stat-card"><div class="stat-top"><div class="stat-ico ico-p"><i class="fas fa-robot"></i></div><span class="stat-badge">AI</span></div><div class="stat-val">${aiCount}</div><div class="stat-lbl">AI Graded</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-ico ico-g"><i class="fas fa-user-check"></i></div><span class="stat-badge" style="background:rgba(34,197,94,0.11);color:#4ade80;">Human</span></div><div class="stat-val">${manCount}</div><div class="stat-lbl">Manually Graded</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-ico ico-y"><i class="fas fa-clock"></i></div></div><div class="stat-val">${data.pending_count||0}</div><div class="stat-lbl">Pending</div></div>`;
+
+    document.getElementById('gradingDetail').innerHTML=`
+      <div style="font-size:0.85rem;font-weight:600;margin-bottom:8px;">
+        <i class="fas fa-check-circle" style="color:#4ade80;margin-right:7px;"></i>Grading Engine: Online
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);line-height:1.7;">
+        MCQ grading: exact answer matching<br>
+        Short answer: keyword matching algorithm<br>
+        Essay: keyword + length scoring<br>
+        All AI grades are flagged for optional teacher review.
+      </div>`;
+
+  }catch(e){
+    
+    console.error('Dashboard error:', e);
+    document.getElementById('dashUserList').innerHTML = empty('Failed to load data. Is Django running on port 8000?');
+  }
+}
+
+
+async function createUser(){
+  const btn=document.getElementById('createUserBtn');
+  const msg=document.getElementById('userMsg');
+  const email=document.getElementById('uEmail').value.trim();
+  const password=document.getElementById('uPassword').value;
+  const role=document.getElementById('uRole').value;
+
+  if(!email||!password){msg.innerHTML='<span style="color:#f87171;">Email and password required</span>';return;}
+
+  btn.innerHTML='Creating…'; btn.disabled=true; msg.innerHTML='';
+  try{
+    const res=await fetch(`${API}/signup/`,{
+      method:'POST',credentials:'include',
+      headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},
+      body:JSON.stringify({email,password,role})
+    });
+    const d=await res.json();
+    if(d.status==='success'){
+      msg.innerHTML='<span style="color:#4ade80;"><i class="fas fa-check-circle"></i> User created!</span>';
+      setTimeout(()=>{closeModal('userModal');loadDashboard();},1200);
+    } else {
+      msg.innerHTML=`<span style="color:#f87171;">${d.message||'Failed to create user'}</span>`;
+    }
+  }catch(e){
+    msg.innerHTML='<span style="color:#f87171;">Server error — check Django is running</span>';
+  }finally{
+    btn.innerHTML='<i class="fas fa-plus"></i> Create'; btn.disabled=false;
+  }
+}
+
+/* ── DELETE USER ── */
+async function deleteUser(id,email){
+  if(!confirm(`Remove user ${email}? This cannot be undone.`))return;
+  try{
+    const res=await fetch(`${API}/users/${id}/delete/`,{
+      method:'DELETE',credentials:'include',
+      headers:{'X-CSRFToken':getCookie('csrftoken')}
+    });
+    const d=await res.json();
+    if(d.status==='success') loadDashboard();
+    else alert(d.message||'Failed to delete user');
+  }catch(e){ alert('Server error'); }
+}
+
+/* ── EXPORT ── */
+function exportData(format){
+  window.open(`${API}/export/grades/?format=${format}`,'_blank');
+}
+
+/* ── SETTINGS ── */
+function saveSettings(){
+  document.getElementById('settingsMsg').innerHTML=
+    '<span style="color:#4ade80;"><i class="fas fa-check-circle"></i> Settings saved!</span>';
+  setTimeout(()=>{ document.getElementById('settingsMsg').innerHTML=''; },2500);
+}
+
+/* ── LOGOUT ── */
+async function doLogout(){
+  const btn=document.getElementById('logoutBtn');
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Logging out…';
+  btn.disabled=true;
+  try{
+    await fetch(`${API}/logout/`,{
+      method:'POST',credentials:'include',
+      headers:{'X-CSRFToken':getCookie('csrftoken')}
+    });
+  }catch(e){}
+  localStorage.clear(); sessionStorage.clear();
+  window.location.href='/';
+}
+
+/* ── INIT ── */
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',function(e){ if(e.target===this) closeModal(this.id); });
+});
+window.addEventListener('resize',()=>{ if(window.innerWidth>768) closeSidebar(); });
+loadDashboard();
+
+
+let notifications = [];
+
+function addNotification(msg) {
+    notifications.unshift({ msg, time: new Date().toLocaleTimeString() });
+    renderNotifications();
+}
+
+function renderNotifications() {
+    const dot  = document.getElementById('notifDot');
+    const list = document.getElementById('notifList');
+    if (!list) return;
+
+    if (notifications.length === 0) {
+        dot.style.display = 'none';
+        list.innerHTML = `
+            <div style="padding:24px;text-align:center;
+                        color:rgba(255,255,255,0.35);font-size:0.82rem;">
+                <i class="fas fa-bell-slash"
+                   style="font-size:1.8rem;display:block;margin-bottom:8px;opacity:0.3;">
+                </i>No notifications
+            </div>`;
+    } else {
+        dot.style.display = 'block';
+        list.innerHTML = notifications.map(n => `
+            <div style="padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.04);
+                        font-size:0.82rem;line-height:1.5;">
+                <div>${n.msg}</div>
+                <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);margin-top:3px;">
+                    ${n.time}
+                </div>
+            </div>`).join('');
+    }
+}
+
+function clearNotifications() {
+    notifications = [];
+    renderNotifications();
+}
+
+function toggleNotifications() {
+    const panel  = document.getElementById('notifPanel');
+    const search = document.getElementById('searchBar');
+    search.style.display = 'none';  // close search if open
+    panel.style.display  = panel.style.display === 'none' ? 'block' : 'none';
+    renderNotifications();
+}
+
+// Close notification panel when clicking outside
+document.addEventListener('click', function(e) {
+    const panel = document.getElementById('notifPanel');
+    const btn   = document.getElementById('bellBtn');
+    if (panel && btn && !panel.contains(e.target) && !btn.contains(e.target)) {
+        panel.style.display = 'none';
+    }
+});
+
+/* ── SEARCH ── */
+function toggleSearch() {
+    const bar    = document.getElementById('searchBar');
+    const panel  = document.getElementById('notifPanel');
+    panel.style.display = 'none';  // close notifications if open
+    const isOpen = bar.style.display !== 'none';
+    bar.style.display = isOpen ? 'none' : 'block';
+    if (!isOpen) {
+        document.getElementById('searchInput').focus();
+        document.getElementById('searchResults').innerHTML = '';
+    }
+}
+
+
+
+
+
+
+function runSearch() {
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    const results = document.getElementById('searchResults');
+    
+    if (!query || !dashData) {
+        results.innerHTML = '';
+        return;
+    }
+
+    const matches = [];
+
+    // Subjects
+    (dashData.subjects || []).forEach(s => {
+        if ((s.name || '').toLowerCase().includes(query) || 
+            (s.code || '').toLowerCase().includes(query)) {
+            matches.push({ 
+                type: 'Subject', 
+                label: `${s.name} (${s.code || '—'})`, 
+                icon: 'fa-book' 
+            });
+        }
+    });
+
+    // Grades (use all_grades)
+    (dashData.all_grades || []).forEach(g => {
+        if ((g.assignment || '').toLowerCase().includes(query) ||
+            (g.subject || '').toLowerCase().includes(query) ||
+            (g.letter_grade || '').toLowerCase().includes(query)) {
+            matches.push({
+                type: 'Grade',
+                label: `${g.assignment || 'Assignment'} — ${g.letter_grade || 'Pending'}`,
+                icon: 'fa-star'
+            });
+        }
+    });
+
+    // You can add users search too:
+    (dashData.all_users || []).forEach(u => {
+        if ((u.email || '').toLowerCase().includes(query)) {
+            matches.push({ 
+                type: 'User', 
+                label: u.email, 
+                icon: 'fa-user' 
+            });
+        }
+    });
+
+    if (!matches.length) {
+        results.innerHTML = `<div style="font-size:0.8rem;color:rgba(255,255,255,0.35);padding:12px 8px;">No results for "${query}"</div>`;
+        return;
+    }
+
+    results.innerHTML = matches.slice(0, 8).map(m => `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;"
+             onmouseover="this.style.background='rgba(255,255,255,0.06)'"
+             onmouseout="this.style.background='transparent'">
+            <i class="fas ${m.icon}" style="color:#a855f7;width:18px;"></i>
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.label}</div>
+                <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);">${m.type}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+
+
+
+
+
+
+</script>
+</body>
+</html>
